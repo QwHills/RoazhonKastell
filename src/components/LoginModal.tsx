@@ -54,7 +54,12 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
     setLoading(false);
 
     if (resetError) {
-      setError("Erreur lors de l'envoi. Vérifiez votre adresse email.");
+      if (resetError.message?.includes("rate") || resetError.message?.includes("limit")) {
+        setError("Trop de demandes. Veuillez réessayer dans quelques minutes.");
+      } else {
+        setError("Erreur lors de l'envoi. Vérifiez votre adresse email.");
+      }
+      console.error("Reset password error:", resetError.message);
       return;
     }
 

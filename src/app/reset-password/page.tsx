@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 
@@ -11,6 +11,36 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [expired, setExpired] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let isReady = false;
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
+        isReady = true;
+        setReady(true);
+      }
+    });
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        isReady = true;
+        setReady(true);
+      }
+    });
+
+    const timer = setTimeout(() => {
+      if (!isReady) setExpired(true);
+    }, 5000);
+
+    return () => {
+      clearTimeout(timer);
+      subscription.unsubscribe();
+    };
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -60,7 +90,7 @@ export default function ResetPasswordPage() {
               Accéder à mon espace
             </Link>
           </div>
-        ) : (
+        ) : ready ? (
           <>
             <div className="text-center mb-8">
               <h1 className="text-2xl font-bold text-zinc-900 mb-2">Nouveau mot de passe</h1>
@@ -137,6 +167,29 @@ export default function ResetPasswordPage() {
               </button>
             </form>
           </>
+        ) : expired ? (
+          <div className="text-center space-y-4">
+            <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto">
+              <svg className="w-7 h-7 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+            </div>
+            <h1 className="text-2xl font-bold text-zinc-900">Lien expiré</h1>
+            <p className="text-zinc-500">
+              Ce lien de réinitialisation a expiré ou est invalide. Veuillez refaire une demande.
+            </p>
+            <Link
+              href="/?login=1"
+              className="inline-block px-6 py-3 bg-zinc-900 text-white font-semibold rounded-2xl hover:bg-zinc-800 transition-colors"
+            >
+              Retour à la connexion
+            </Link>
+          </div>
+        ) : (
+          <div className="text-center space-y-4 py-8">
+            <div className="w-8 h-8 border-3 border-zinc-200 border-t-zinc-900 rounded-full animate-spin mx-auto" />
+            <p className="text-zinc-500">Vérification en cours…</p>
+          </div>
         )}
       </div>
     </div>
