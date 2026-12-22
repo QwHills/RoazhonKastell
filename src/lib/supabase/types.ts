@@ -75,7 +75,7 @@ export interface Partner {
   remuneration: boolean;
   internal_conditions: string | null;
   cotisation_montant: number | null;
-  cotisation_frequence: "mensuel" | "annuel" | null;
+  cotisation_frequence: "mensuel" | "trimestriel" | "semestriel" | "annuel" | null;
   cotisation_debut: string | null;
   jour_prelevement: number | null;
   status: PartnerStatus;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import PartenaireEdit from "./PartenaireEdit";
+import AjouterPartenaireForm from "./AjouterPartenaireForm";
 import type { Partner as FullPartner, PartnerContact as FullPartnerContact } from "@/lib/supabase/types";
 
 interface PartnerContact {
@@ -25,7 +26,7 @@ interface Partner {
   logo_url: string | null;
   remuneration: boolean;
   cotisation_montant: number | null;
-  cotisation_frequence: "mensuel" | "annuel" | null;
+  cotisation_frequence: "mensuel" | "trimestriel" | "semestriel" | "annuel" | null;
   cotisation_debut: string | null;
   jour_prelevement: number | null;
   status: string;
@@ -60,6 +61,7 @@ export default function PartenairesGestion({
   const [grantLoading, setGrantLoading] = useState(false);
   const [grantedPartners, setGrantedPartners] = useState<Set<string>>(new Set());
   const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
 
   const filtered = partners.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()),
@@ -131,6 +133,15 @@ export default function PartenairesGestion({
     setGrantEmail("");
   }
 
+  if (showAddForm) {
+    return (
+      <AjouterPartenaireForm
+        onBack={() => { setShowAddForm(false); window.location.reload(); }}
+        onCreated={() => {}}
+      />
+    );
+  }
+
   if (editingPartner) {
     return (
       <div>
@@ -167,6 +178,15 @@ export default function PartenairesGestion({
             return <p className="text-sm font-medium text-emerald-600 mt-1">{parts.join(" + ")}</p>;
           })()}
         </div>
+        <button
+          onClick={() => setShowAddForm(true)}
+          className="px-5 py-2.5 bg-zinc-900 text-white rounded-xl text-sm font-semibold hover:bg-zinc-800 transition-colors inline-flex items-center gap-2 self-start"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Ajouter un partenaire
+        </button>
       </div>
 
       <div className="max-w-md mb-6">
